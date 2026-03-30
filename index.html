@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quantity Measurement</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+
+    <!-- ── AUTH OVERLAY ── -->
+    <div id="auth-overlay">
+      <div class="auth-card">
+        <div class="auth-title">MeasureKit</div>
+        <div class="auth-subtitle">// Quantity Measurement API</div>
+        <div class="auth-tabs">
+          <button
+            class="auth-tab active"
+            onclick="switchAuthTab('login', event)"
+          >
+            Login
+          </button>
+          <button class="auth-tab" onclick="switchAuthTab('signup', event)">
+            Sign Up
+          </button>
+        </div>
+
+        <!-- Login Form -->
+        <div id="login-form">
+          <div class="form-group" style="margin-bottom: 14px">
+            <label>Username</label>
+            <input type="text" id="login-user" placeholder="your_username" />
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="login-pass" placeholder="••••••••" />
+          </div>
+          <button class="btn btn-primary btn-full" onclick="doLogin()">
+            Login →
+          </button>
+          <div
+            id="login-error"
+            class="result-box error"
+            style="margin-top: 12px"
+          ></div>
+        </div>
+
+        <!-- Signup Form -->
+        <div id="signup-form" style="display: none">
+          <div class="form-group" style="margin-bottom: 14px">
+            <label>Username</label>
+            <input type="text" id="signup-user" placeholder="choose_username" />
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="signup-pass" placeholder="••••••••" />
+          </div>
+          <button class="btn btn-primary btn-full" onclick="doSignup()">
+            Create Account →
+          </button>
+          <div
+            id="signup-msg"
+            class="result-box"
+            style="margin-top: 12px"
+          ></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── MAIN APP ── -->
+    <div class="app-wrapper">
+      <!-- Header -->
+      <header>
+        <div class="logo">
+          <div class="logo-icon">⚗️</div>
+          <div class="logo-text">Measure<span>Kit</span></div>
+        </div>
+        <div class="header-right">
+          <div class="user-badge">
+            <div class="dot"></div>
+            <span id="username-display">—</span>
+          </div>
+          <button id="logout-btn" onclick="doLogout()">Logout</button>
+        </div>
+      </header>
+
+      <!-- Nav Tabs -->
+      <nav class="nav-tabs">
+        <button class="nav-tab active" onclick="switchTab('convert')">
+          ⇄ Convert
+        </button>
+        <button class="nav-tab" onclick="switchTab('compare')">
+          = Compare
+        </button>
+        <button class="nav-tab" onclick="switchTab('add')">+ Add</button>
+        <button class="nav-tab" onclick="switchTab('subtract')">
+          − Subtract
+        </button>
+        <button class="nav-tab" onclick="switchTab('divide')">÷ Divide</button>
+        <button class="nav-tab" onclick="switchTab('history')">
+          📋 History
+        </button>
+        <button class="nav-tab" onclick="switchTab('stats')">📊 Stats</button>
+      </nav>
+
+      <!-- ── CONVERT PANEL ── -->
+      <div id="panel-convert" class="panel active">
+        <div class="section-header">
+          <h2>Unit Conversion</h2>
+          <p>// POST /api/measurements/convert</p>
+        </div>
+        <div class="card">
+          <div class="card-title">
+            Input Quantity <span class="badge badge-post">POST</span>
+          </div>
+          <div class="form-grid" style="margin-bottom: 16px">
+            <div class="form-group">
+              <label>Category</label>
+              <select
+                id="conv-cat"
+                onchange="
+                  updateUnits('conv-from', 'conv-cat');
+                  updateUnits('conv-to-unit', 'conv-cat');
+                "
+              >
+                <option value="length">Length</option>
+                <option value="weight">Weight</option>
+                <option value="volume">Volume</option>
+                <option value="temperature">Temperature</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Value</label>
+              <input type="number" id="conv-val" placeholder="e.g. 100" />
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>From Unit</label>
+              <select id="conv-from"></select>
+            </div>
+            <div class="form-group">
+              <label>To Unit</label>
+              <select id="conv-to-unit"></select>
+            </div>
+          </div>
+          <button class="btn btn-primary btn-full" onclick="doConvert()">
+            Convert →
+          </button>
+          <div id="conv-result" class="result-box info">
+            <div class="result-label">Result</div>
+            <div class="result-value" id="conv-result-val"></div>
+            <div class="result-meta" id="conv-result-meta"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── COMPARE PANEL ── -->
+      <div id="panel-compare" class="panel">
+        <div class="section-header">
+          <h2>Compare Quantities</h2>
+          <p>// POST /api/measurements/compare</p>
+        </div>
+        <div class="card">
+          <div class="card-title">
+            Select Category <span class="badge badge-post">POST</span>
+          </div>
+          <div class="form-group" style="margin-bottom: 16px">
+            <label>Category</label>
+            <select
+              id="cmp-cat"
+              onchange="
+                updateUnits('cmp-from1', 'cmp-cat');
+                updateUnits('cmp-from2', 'cmp-cat');
+              "
+            >
+              <option value="length">Length</option>
+              <option value="weight">Weight</option>
+              <option value="volume">Volume</option>
+              <option value="temperature">Temperature</option>
+            </select>
+          </div>
+          <div class="quantity-builder" style="margin-bottom: 12px">
+            <label>First Quantity</label>
+            <div class="quantity-row">
+              <input type="number" id="cmp-val1" placeholder="Value" />
+              <select id="cmp-from1"></select>
+            </div>
+          </div>
+          <div class="divider-label">VS</div>
+          <div class="quantity-builder">
+            <label>Second Quantity</label>
+            <div class="quantity-row">
+              <input type="number" id="cmp-val2" placeholder="Value" />
+              <select id="cmp-from2"></select>
+            </div>
+          </div>
+          <button class="btn btn-primary btn-full" onclick="doCompare()">
+            Compare →
+          </button>
+          <div id="cmp-result" class="result-box info">
+            <div class="result-label">Are they equal?</div>
+            <div class="result-value" id="cmp-result-val"></div>
+            <div class="result-meta" id="cmp-result-meta"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── ADD PANEL ── -->
+      <div id="panel-add" class="panel">
+        <div class="section-header">
+          <h2>Add Quantities</h2>
+          <p>// POST /api/measurements/add</p>
+        </div>
+        <div class="card">
+          <div class="card-title">
+            Input <span class="badge badge-post">POST</span>
+          </div>
+          <div class="form-group" style="margin-bottom: 16px">
+            <label>Category</label>
+            <select
+              id="add-cat"
+              onchange="
+                updateUnits('add-from1', 'add-cat');
+                updateUnits('add-from2', 'add-cat');
+                updateUnits('add-target', 'add-cat');
+              "
+            >
+              <option value="length">Length</option>
+              <option value="weight">Weight</option>
+              <option value="volume">Volume</option>
+            </select>
+          </div>
+          <div class="quantity-builder" style="margin-bottom: 12px">
+            <label>First Quantity</label>
+            <div class="quantity-row">
+              <input type="number" id="add-val1" placeholder="Value" />
+              <select id="add-from1"></select>
+            </div>
+          </div>
+          <div class="divider-label">+</div>
+          <div class="quantity-builder" style="margin-bottom: 16px">
+            <label>Second Quantity</label>
+            <div class="quantity-row">
+              <input type="number" id="add-val2" placeholder="Value" />
+              <select id="add-from2"></select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Target Unit (optional)</label>
+            <select id="add-target">
+              <option value="">— same as first quantity —</option>
+            </select>
+          </div>
+          <button
+            class="btn btn-primary btn-full"
+            onclick="doArithmetic('add')"
+          >
+            Add →
+          </button>
+          <div id="add-result" class="result-box info">
+            <div class="result-label">Sum</div>
+            <div class="result-value" id="add-result-val"></div>
+            <div class="result-meta" id="add-result-meta"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── SUBTRACT PANEL ── -->
+      <div id="panel-subtract" class="panel">
+        <div class="section-header">
+          <h2>Subtract Quantities</h2>
+          <p>// POST /api/measurements/subtract</p>
+        </div>
+        <div class="card">
+          <div class="card-title">
+            Input <span class="badge badge-post">POST</span>
+          </div>
+          <div class="form-group" style="margin-bottom: 16px">
+            <label>Category</label>
+            <select
+              id="sub-cat"
+              onchange="
+                updateUnits('sub-from1', 'sub-cat');
+                updateUnits('sub-from2', 'sub-cat');
+                updateUnits('sub-target', 'sub-cat');
+              "
+            >
+              <option value="length">Length</option>
+              <option value="weight">Weight</option>
+              <option value="volume">Volume</option>
+            </select>
+          </div>
+          <div class="quantity-builder" style="margin-bottom: 12px">
+            <label>First Quantity</label>
+            <div class="quantity-row">
+              <input type="number" id="sub-val1" placeholder="Value" />
+              <select id="sub-from1"></select>
+            </div>
+          </div>
+          <div class="divider-label">−</div>
+          <div class="quantity-builder" style="margin-bottom: 16px">
+            <label>Second Quantity</label>
+            <div class="quantity-row">
+              <input type="number" id="sub-val2" placeholder="Value" />
+              <select id="sub-from2"></select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Target Unit (optional)</label>
+            <select id="sub-target">
+              <option value="">— same as first quantity —</option>
+            </select>
+          </div>
+          <button
+            class="btn btn-primary btn-full"
+            onclick="doArithmetic('subtract')"
+          >
+            Subtract →
+          </button>
+          <div id="sub-result" class="result-box info">
+            <div class="result-label">Difference</div>
+            <div class="result-value" id="sub-result-val"></div>
+            <div class="result-meta" id="sub-result-meta"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── DIVIDE PANEL ── -->
+      <div id="panel-divide" class="panel">
+        <div class="section-header">
+          <h2>Divide Quantities</h2>
+          <p>// POST /api/measurements/divide</p>
+        </div>
+        <div class="card">
+          <div class="card-title">
+            Input <span class="badge badge-post">POST</span>
+          </div>
+          <div class="form-group" style="margin-bottom: 16px">
+            <label>Category</label>
+            <select
+              id="div-cat"
+              onchange="
+                updateUnits('div-from1', 'div-cat');
+                updateUnits('div-from2', 'div-cat');
+              "
+            >
+              <option value="length">Length</option>
+              <option value="weight">Weight</option>
+              <option value="volume">Volume</option>
+            </select>
+          </div>
+          <div class="quantity-builder" style="margin-bottom: 12px">
+            <label>Dividend</label>
+            <div class="quantity-row">
+              <input type="number" id="div-val1" placeholder="Value" />
+              <select id="div-from1"></select>
+            </div>
+          </div>
+          <div class="divider-label">÷</div>
+          <div class="quantity-builder">
+            <label>Divisor</label>
+            <div class="quantity-row">
+              <input type="number" id="div-val2" placeholder="Value" />
+              <select id="div-from2"></select>
+            </div>
+          </div>
+          <button
+            class="btn btn-primary btn-full"
+            onclick="doArithmetic('divide')"
+          >
+            Divide →
+          </button>
+          <div id="div-result" class="result-box info">
+            <div class="result-label">Quotient</div>
+            <div class="result-value" id="div-result-val"></div>
+            <div class="result-meta" id="div-result-meta"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── HISTORY PANEL ── -->
+      <div id="panel-history" class="panel">
+        <div class="section-header">
+          <h2>Operation History</h2>
+          <p>// GET /api/measurements/history</p>
+        </div>
+        <div class="card">
+          <div class="filter-row">
+            <select id="hist-op-filter" onchange="loadHistory()">
+              <option value="">All Operations</option>
+              <option value="COMPARE">COMPARE</option>
+              <option value="CONVERT">CONVERT</option>
+              <option value="ADD">ADD</option>
+              <option value="SUBTRACT">SUBTRACT</option>
+              <option value="DIVIDE">DIVIDE</option>
+            </select>
+            <select id="hist-type-filter" onchange="loadHistory()">
+              <option value="">All Types</option>
+              <option value="LengthUnit">Length</option>
+              <option value="WeightUnit">Weight</option>
+              <option value="VolumeUnit">Volume</option>
+              <option value="TemperatureUnit">Temperature</option>
+            </select>
+            <label class="checkbox-label">
+              <input
+                type="checkbox"
+                id="hist-err-only"
+                onchange="loadHistory()"
+                style="width: auto"
+              />
+              Errors only
+            </label>
+            <button class="btn btn-ghost btn-sm" onclick="loadHistory()">
+              ↺ Refresh
+            </button>
+          </div>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Operation</th>
+                  <th>Type</th>
+                  <th>Input 1</th>
+                  <th>Input 2</th>
+                  <th>Result</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="history-body">
+                <tr>
+                  <td colspan="7">
+                    <div class="skeleton" style="margin: 10px 0"></div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div id="history-empty" class="empty-state" style="display: none">
+            <div class="icon">📭</div>
+            <p>No records found</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── STATS PANEL ── -->
+      <div id="panel-stats" class="panel">
+        <div class="section-header">
+          <h2>Operation Stats</h2>
+          <p>// GET /api/measurements/count/{operation}</p>
+        </div>
+        <div id="stats-row" class="stats-row"></div>
+        <div class="card">
+          <div class="card-title">
+            Lookup Count <span class="badge badge-get">GET</span>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Operation</label>
+              <select id="count-op">
+                <option value="COMPARE">COMPARE</option>
+                <option value="CONVERT">CONVERT</option>
+                <option value="ADD">ADD</option>
+                <option value="SUBTRACT">SUBTRACT</option>
+                <option value="DIVIDE">DIVIDE</option>
+              </select>
+            </div>
+            <div style="display: flex; align-items: flex-end">
+              <button
+                class="btn btn-primary"
+                onclick="doCount()"
+                style="width: 100%"
+              >
+                Fetch Count →
+              </button>
+            </div>
+          </div>
+          <div id="count-result" class="result-box info">
+            <div class="result-label">Count</div>
+            <div class="result-value" id="count-result-val"></div>
+            <div class="result-meta" id="count-result-meta"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- end .app-wrapper -->
+
+    <!-- Toast notification -->
+    <div id="toast"></div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
